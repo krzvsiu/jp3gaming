@@ -1,0 +1,103 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  news         News[]
+}
+
+model Player {
+  id             String             @id @default(cuid())
+  nickname       String
+  realName       String?
+  country        String?
+  faceitPlayerId String             @unique
+  faceitUrl      String?
+  avatar         String?
+  status         String             @default("ACTIVE") // ACTIVE | INACTIVE (never hard-delete: history is preserved)
+  sortOrder      Int                @default(0)
+  createdAt      DateTime           @default(now())
+  matches        MatchPlayer[]
+  stats          PlayerStatistics[]
+}
+
+model Match {
+  id            String        @id @default(cuid())
+  faceitMatchId String        @unique // duplicate prevention
+  map           String?
+  opponent      String?
+  result        String // WIN | LOSS
+  score         String?
+  matchDate     DateTime
+  duration      Int? // seconds
+  isTeamMatch   Boolean       @default(false) // 2+ roster players
+  hidden        Boolean       @default(false)
+  players       MatchPlayer[]
+
+  @@index([matchDate])
+}
+
+model MatchPlayer {
+  id               String @id @default(cuid())
+  matchId          String
+  playerId         String
+  playerStatistics Json?
+  match            Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  player           Player @relation(fields: [playerId], references: [id], onDelete: Restrict)
+
+  @@unique([matchId, playerId])
+  @@index([playerId])
+}
+
+// One snapshot per sync -> ELO history charts
+model PlayerStatistics {
+  id                 String   @id @default(cuid())
+  playerId           String
+  elo                Int?
+  faceitLevel        Int?
+  matches            Int?
+  wins               Int?
+  losses             Int?
+  winRate            Float?
+  kdRatio            Float?
+  headshotPercentage Float?
+  recordedAt         DateTime @default(now())
+  player             Player   @relation(fields: [playerId], references: [id])
+
+  @@index([playerId, recordedAt])
+}
+
+model News {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  image     String?
+  createdAt DateTime @default(now())
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id])
+}
+
+model Achievement {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  image       String?
+  date        DateTime
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
