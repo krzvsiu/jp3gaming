@@ -12,6 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="text-2xl font-black tracking-widest">JP<span className="text-jp"> GAMING</span></Link>
             <div className="flex gap-6 text-sm font-semibold uppercase tracking-wider text-white/70">
               <Link href="/" className="hover:text-white">Home</Link>
+              <Link href="/matches" className="hover:text-white">Matches</Link>
               <Link href="/ranking" className="hover:text-white">Ranking</Link>
             </div>
           </nav>
