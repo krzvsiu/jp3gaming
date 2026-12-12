@@ -39,11 +39,11 @@ export default async function Home() {
         {rows.length === 0 ? <p className="text-white/50">No players yet.</p> : (
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
             {rows.map((p) => (
-              <div key={p.id} className="rounded-lg border border-white/10 bg-white/5 p-4 transition hover:border-jp">
+              <Link key={p.id} href={`/players/${p.id}`} className="block rounded-lg border border-white/10 bg-white/5 p-4 transition hover:border-jp">
                 {p.avatar && <img src={p.avatar} alt={p.nickname} className="mb-3 h-20 w-20 rounded-full object-cover" />}
                 <div className="font-bold">{p.nickname}</div>
                 <div className="text-sm text-white/60">Level {p.level ?? "N/A"} · {p.elo ?? "N/A"} ELO</div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
